@@ -81,8 +81,13 @@ public class TableTestBase {
                     required(2, "k1", Types.IntegerType.get()),
                     required(3, "k2", Types.StringType.get()));
 
+    public static final Schema SCHEMA_L =
+            new Schema(required(1, "id", Types.IntegerType.get()),
+                    required(2, "k1", Types.StringType.get()));
+
     protected static final int BUCKETS_NUMBER = 16;
     protected static final int BUCKETS_NUMBER2 = 64;
+    protected static final int TRUNCATE_NUMBER = 50;
 
     // Partition spec used to create tables
     protected static final PartitionSpec SPEC_A =
@@ -129,6 +134,14 @@ public class TableTestBase {
     protected static final PartitionSpec SPEC_J =
             PartitionSpec.builderFor(SCHEMA_I).bucket("id", BUCKETS_NUMBER)
                     .bucket("k1", BUCKETS_NUMBER2)
+                    .build();
+
+    protected static final PartitionSpec SPEC_L_1 =
+            PartitionSpec.builderFor(SCHEMA_K).identity("id").build();
+
+
+    protected static final PartitionSpec SPEC_L_2 =
+            PartitionSpec.builderFor(SCHEMA_K).truncate("id", TRUNCATE_NUMBER, "id")
                     .build();
 
     public static final DataFile FILE_A =
