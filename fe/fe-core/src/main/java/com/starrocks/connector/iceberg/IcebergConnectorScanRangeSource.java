@@ -423,14 +423,16 @@ public class IcebergConnectorScanRangeSource extends ConnectorScanRangeSource {
         partitionKeyToId.put(partition, partitionId);
         referencedPartitions.put(partitionId, referencedPartitionInfo);
         if (!partitionSlotIdsCache.containsKey(spec.specId())) {
-            partitionSlotIdsCache.put(spec.specId(), buildPartitionSlotIds(task.spec()));
+            partitionSlotIdsCache.put(spec.specId(), buildPartitionSlotIds(task.spec(), indexToPartitionField));
         }
 
         return partitionId;
     }
 
-    private List<Integer> buildPartitionSlotIds(PartitionSpec spec) {
+    @VisibleForTesting
+    private List<Integer> buildPartitionSlotIds(PartitionSpec spec, BiMap<Integer, PartitionField> indexToField) {
         return spec.fields().stream()
+                .filter(x -> indexToField.inverse().get(x) != null)
                 .map(x -> desc.getColumnSlot(x.name()))
                 .filter(Objects::nonNull)
                 .map(SlotDescriptor::getId)
@@ -438,10 +440,12 @@ public class IcebergConnectorScanRangeSource extends ConnectorScanRangeSource {
                 .collect(Collectors.toList());
     }
 
+    @VisibleForTesting
     private List<Integer> getPartitionFieldIndexes(PartitionSpec spec, BiMap<Integer, PartitionField> indexToField) {
         return spec.fields().stream()
                 .filter(x -> desc.getColumnSlot(x.name()) != null)
                 .map(x -> indexToField.inverse().get(x))
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
 
